@@ -34,11 +34,31 @@ interface CompanyCasesResponse {
   };
 }
 
+const DATA_MIN_DATE = '2024-03-01';
+const MAX_RANGE_DAYS = 14;
+
+const toISODate = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+const parseISODate = (s: string) => {
+  const [y, m, d] = s.split('-').map(Number);
+  return new Date(y, m - 1, d);
+};
+
+// Last full calendar month: max date is its last day, default range is its last 2 weeks
+const getLastFullMonthRange = (now = new Date()) => {
+  const lastDay = new Date(now.getFullYear(), now.getMonth(), 0);
+  const start = new Date(lastDay);
+  start.setDate(lastDay.getDate() - MAX_RANGE_DAYS);
+  return { maxDate: toISODate(lastDay), defaultStart: toISODate(start), defaultEnd: toISODate(lastDay) };
+};
+
 export default function CaseSearchClient() {
+  const [dataMaxDate, setDataMaxDate] = useState(() => getLastFullMonthRange().maxDate);
   const [companyQuery, setCompanyQuery] = useState('');
   const [selectedCompany, setSelectedCompany] = useState('');
-  const [startDate, setStartDate] = useState('2026-05-17');
-  const [endDate, setEndDate] = useState('2026-05-31');
+  const [startDate, setStartDate] = useState(() => getLastFullMonthRange().defaultStart);
+  const [endDate, setEndDate] = useState(() => getLastFullMonthRange().defaultEnd);
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [searchResults, setSearchResults] = useState<CaseResult[]>([]);
@@ -51,6 +71,14 @@ export default function CaseSearchClient() {
   const suggestionTimeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const inputRef = useRef<HTMLInputElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
+
+  // Page is statically prerendered, so recompute the range in the browser on mount
+  useEffect(() => {
+    const { maxDate, defaultStart, defaultEnd } = getLastFullMonthRange();
+    setDataMaxDate(maxDate);
+    setStartDate(defaultStart);
+    setEndDate(defaultEnd);
+  }, []);
 
   // Page views are automatically tracked by GA4
 
@@ -225,17 +253,14 @@ export default function CaseSearchClient() {
 
   // Calculate max end date (2 weeks from start date)
   const getMaxEndDate = (startDateValue: string) => {
-    if (!startDateValue) return "2026-05-31";
+    if (!startDateValue) return dataMaxDate;
 
-    const start = new Date(startDateValue);
-    const maxEnd = new Date(start);
-    maxEnd.setDate(start.getDate() + 14); // Add 14 days (2 weeks)
+    const maxEnd = parseISODate(startDateValue);
+    maxEnd.setDate(maxEnd.getDate() + MAX_RANGE_DAYS);
 
     // Don't exceed the overall max date
-    const overallMax = new Date("2026-05-31");
-    const finalMaxEnd = maxEnd > overallMax ? overallMax : maxEnd;
-    
-    return finalMaxEnd.toISOString().split('T')[0];
+    const overallMax = parseISODate(dataMaxDate);
+    return toISODate(maxEnd > overallMax ? overallMax : maxEnd);
   };
 
   return (
@@ -312,8 +337,8 @@ export default function CaseSearchClient() {
                         }
                       }
                     }}
-                    min="2024-03-01"
-                    max="2026-05-31"
+                    min={DATA_MIN_DATE}
+                    max={dataMaxDate}
                     className="w-full px-3 py-2 border border-gray-300 dark:border-gray-700 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
                   />
                 </div>
@@ -328,7 +353,7 @@ export default function CaseSearchClient() {
                     id="endDate"
                     value={endDate}
                     onChange={(e) => setEndDate(e.target.value)}
-                    min={startDate || "2024-03-01"}
+                    min={startDate || DATA_MIN_DATE}
                     max={getMaxEndDate(startDate)}
                     className="w-full px-3 py-2 border border-gray-300 dark:border-gray-700 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
                   />
@@ -406,7 +431,7 @@ export default function CaseSearchClient() {
               <h3 className="text-lg font-semibold mb-3 text-blue-800 dark:text-blue-200">About Case Search</h3>
               <ul className="text-blue-700 dark:text-blue-300 space-y-2">
                 <li>• Search for PERM cases by company name and date range</li>
-                <li>• Data includes March 2024 - March 2026 submissions</li>
+                <li>• Data includes March 2024 - {parseISODate(dataMaxDate).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })} submissions</li>
                 <li>• Results include case numbers, job titles, and submission dates</li>
                 <li>• Use the autocomplete feature to find exact company names</li>
               </ul>
