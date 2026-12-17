@@ -1,5 +1,6 @@
 import React from 'react';
 import Container from '@/components/Container';
+import { getSiteStats, formatAsOf } from '@/lib/siteStats';
 
 export const metadata = {
   title: 'PERM Timeline Estimator | How We Predict Your PERM Approval Date',
@@ -28,9 +29,10 @@ const articleSchema = {
   }
 };
 
-export default function HowItWorks() {
+export default async function HowItWorks() {
+  const stats = await getSiteStats();
   return (
-    <Container>
+    <Container stats={stats}>
       <div className="container mx-auto px-4 py-12">
         <script
           type="application/ld+json"
@@ -47,8 +49,15 @@ export default function HowItWorks() {
           <div className="bg-yellow-50 dark:bg-yellow-900/20 p-4 rounded-lg border border-yellow-200 dark:border-yellow-800 mb-6">
             <h3 className="text-lg font-semibold text-yellow-800 dark:text-yellow-200 mb-2">Current Processing Times</h3>
             <p className="text-yellow-700 dark:text-yellow-300">
-              PERM applications are currently taking <strong>335 days</strong> (range: 313-339 days) to process as of 8/31/2026. This timeline varies
-              based on your submission month and employer name initial within that month.
+              {stats ? (
+                <>
+                  PERM applications are currently taking about <strong>{stats.medianDays} days</strong> (range: {stats.lowerDays}-{stats.upperDays} days)
+                  to process as of {formatAsOf(stats.asOf)}, and DOL is certifying cases submitted in <strong>{stats.latestActiveMonth}</strong>.
+                </>
+              ) : (
+                <>See the dashboard on the home page for today&apos;s PERM processing time.</>
+              )}{' '}
+              This timeline varies based on your submission month and employer name initial within that month.
             </p>
           </div>
 

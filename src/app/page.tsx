@@ -1,20 +1,30 @@
 import type { Metadata } from 'next';
 import Container from '@/components/Container';
+import { getSiteStats, formatAsOf, formatMonthYear } from '@/lib/siteStats';
 
-export const metadata: Metadata = {
-  title: 'PERM Processing Time Tracker 2026 | Daily PERM Timeline & Backlog',
-  description:
-    'Current PERM processing times updated daily from DOL data. Track the PERM backlog, see which months DOL is working on, and predict when your labor certification will be decided.',
-  alternates: { canonical: '/' },
-  openGraph: {
-    type: 'website',
-    siteName: 'PERM Analytics',
-    url: '/',
-    title: 'PERM Processing Time Tracker — Updated Daily',
-    description:
-      'Current PERM processing times, backlog by month, and case timeline predictions — updated daily from DOL data.',
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const stats = await getSiteStats();
+
+  const title = stats
+    ? `PERM Processing Time: ${stats.medianDays} Days (${formatMonthYear(stats.asOf)}) | Daily PERM Tracker`
+    : 'PERM Processing Time Tracker | Daily PERM Timeline & Backlog';
+  const description = stats
+    ? `PERM processing time is ${stats.medianDays} days as of ${formatAsOf(stats.asOf)}. DOL is certifying ${stats.latestActiveMonth} cases. Track the PERM backlog daily and predict your approval date.`
+    : 'Current PERM processing times updated daily from DOL data. Track the PERM backlog, see which months DOL is working on, and predict when your labor certification will be decided.';
+
+  return {
+    title,
+    description,
+    alternates: { canonical: '/' },
+    openGraph: {
+      type: 'website',
+      siteName: 'PERM Analytics',
+      url: '/',
+      title: stats ? `PERM Processing Time: ${stats.medianDays} Days — Updated Daily` : 'PERM Processing Time Tracker — Updated Daily',
+      description,
+    },
+  };
+}
 
 const schemaData = [
   {
@@ -36,14 +46,15 @@ const schemaData = [
   },
 ];
 
-export default function Home() {
+export default async function Home() {
+  const stats = await getSiteStats();
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schemaData) }}
       />
-      <Container />
+      <Container stats={stats} />
     </>
   );
 }

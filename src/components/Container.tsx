@@ -6,18 +6,25 @@ import { Button } from '@/components/ui/button';
 import { Banner } from '@/components/ui/Banner';
 import ClientWrapper, { NavControls, MobileMenu } from './ClientWrapper';
 import Chatbot from './Chatbot';
+import { type SiteStats, formatAsOf } from '@/lib/siteStats';
 
 interface ContainerProps {
   children?: ReactNode;
   showHero?: boolean;
+  /** Build-time stats; pages that pass them get current numbers in the static HTML */
+  stats?: SiteStats | null;
 }
 
-export default function Container({ children, showHero = true }: ContainerProps) {
+export default function Container({ children, showHero = true, stats }: ContainerProps) {
   return (
     <div className="min-h-screen flex flex-col bg-white text-black dark:bg-gray-900 dark:text-white">
       {/* News/Updates Banner */}
       <Banner
-        message="Updates around 9PM EST. November 2025 is the latest month!. You can see daily updated cases "
+        message={
+          stats
+            ? `Updates around 9PM EST. DOL is now certifying ${stats.latestActiveMonth} cases. You can see daily updated cases `
+            : 'Updates around 9PM EST. You can see daily updated cases '
+        }
         type="info"
         dismissible={true}
         enabled={true}
@@ -103,7 +110,17 @@ export default function Container({ children, showHero = true }: ContainerProps)
 
               <div className="mb-6 p-4 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg border border-yellow-200 dark:border-yellow-800">
                 <p className="text-yellow-800 dark:text-yellow-200 font-medium">
-                  <strong>Current Reality:</strong> PERM applications are taking <strong>335 days</strong> (range: 313-339 days) to process as of 8/31/2026.
+                  {stats ? (
+                    <>
+                      <strong>Current PERM processing time:</strong> about <strong>{stats.medianDays} days</strong> (range: {stats.lowerDays}-{stats.upperDays} days)
+                      as of {formatAsOf(stats.asOf)}. DOL is currently certifying cases submitted in <strong>{stats.latestActiveMonth}</strong>,
+                      with {stats.currentBacklog.toLocaleString('en-US')} cases still pending in the backlog.
+                    </>
+                  ) : (
+                    <>
+                      <strong>Current PERM processing time:</strong> see the live dashboard above for today&apos;s numbers, updated daily from DOL data.
+                    </>
+                  )}
                 </p>
               </div>
 
