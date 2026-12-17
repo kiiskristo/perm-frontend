@@ -63,6 +63,7 @@ async function loadEmployers(): Promise<Employer[]> {
 
   const res = await fetchWithRetry(`${apiUrl}/data/employer-stats?min_cases=25`);
   const data: { employers: ApiEmployer[] } = await res.json();
+  if (!data.employers?.length) throw new Error('[employers] API returned no employers');
 
   // Stable unique slugs: employers arrive sorted by total desc, so the bigger
   // filer keeps the clean slug on a collision.

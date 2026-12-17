@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Banner } from '@/components/ui/Banner';
 import ClientWrapper, { NavControls, MobileMenu } from './ClientWrapper';
 import Chatbot from './Chatbot';
-import { type SiteStats, formatAsOf } from '@/lib/siteStats';
+import { type SiteStats, formatAsOf, buildHomeFaq } from '@/lib/siteStats';
 
 interface ContainerProps {
   children?: ReactNode;
@@ -173,6 +173,20 @@ export default function Container({ children, showHero = true, stats }: Containe
                   </p>
                 </div>
               </div>
+
+              {stats && (
+                <div className="mt-8">
+                  <h2 className="text-2xl font-bold mb-4 text-gray-900 dark:text-white">PERM Processing: Quick Answers</h2>
+                  <div className="space-y-4">
+                    {buildHomeFaq(stats).map(({ q, a }) => (
+                      <div key={q}>
+                        <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-200">{q}</h3>
+                        <p className="text-gray-600 dark:text-gray-300">{a}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               <div className="mt-8 p-6 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
                 <h3 className="text-lg font-semibold mb-3 text-blue-800 dark:text-blue-200">Key Benefits of PERM Tracking</h3>

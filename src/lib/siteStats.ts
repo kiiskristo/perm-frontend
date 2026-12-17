@@ -68,3 +68,26 @@ export function formatMonthYear(iso: string): string {
   const [y, m] = iso.split('-').map(Number);
   return `${MONTHS[m - 1]} ${y}`;
 }
+
+/** Live Q&A used for both the visible homepage FAQ and its FAQPage JSON-LD. */
+export function buildHomeFaq(stats: SiteStats): { q: string; a: string }[] {
+  const asOf = formatAsOf(stats.asOf);
+  return [
+    {
+      q: 'How long does PERM processing take right now?',
+      a: `As of ${asOf}, PERM applications take about ${stats.medianDays} days to process (range ${stats.lowerDays}-${stats.upperDays} days)`,
+    },
+    {
+      q: 'Which PERM submission month is DOL processing now?',
+      a: `As of ${asOf}, the Department of Labor is certifying PERM applications submitted in ${stats.latestActiveMonth}. Within each submission month, DOL works roughly alphabetically by employer name.`,
+    },
+    {
+      q: 'How many PERM applications are pending?',
+      a: `About ${stats.currentBacklog.toLocaleString('en-US')} PERM applications are pending in analyst review as of ${asOf}, based on daily Department of Labor case status data.`,
+    },
+    {
+      q: 'How often is this PERM data updated?',
+      a: 'PERM Analytics updates its processing times, backlog and case statuses daily, around 9 PM Eastern, from public Department of Labor data.',
+    },
+  ];
+}
