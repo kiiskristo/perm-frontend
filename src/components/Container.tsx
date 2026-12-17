@@ -54,6 +54,11 @@ export default function Container({ children, showHero = true, stats }: Containe
                       Timeline Estimator
                     </Button>
                   </Link>
+                  <Link href="/employer">
+                    <Button variant="ghost" className="text-white dark:text-gray-200 hover:bg-white/20">
+                      Employers
+                    </Button>
+                  </Link>
                   <Link href="/about-perm-process">
                     <Button variant="ghost" className="text-white dark:text-gray-200 hover:bg-white/20">
                       About PERM
@@ -82,10 +87,18 @@ export default function Container({ children, showHero = true, stats }: Containe
         {/* Hero Section - Server Rendered */}
         {showHero && (
           <section className="py-10 px-4 text-center">
-            <h1 className="text-5xl font-bold mb-6">PERM Timeline Tracker</h1>
-            <p className="text-xl mb-8 max-w-2xl mx-auto">
-              Track your PERM processing times and get accurate timeline predictions with our advanced case tracking system.
-            </p>
+            <h1 className="text-5xl font-bold mb-6">PERM Processing Time Tracker</h1>
+            {stats ? (
+              <p className="text-xl mb-8 max-w-3xl mx-auto">
+                As of {formatAsOf(stats.asOf)}, PERM applications take about <strong>{stats.medianDays} days</strong>{' '}
+                ({stats.lowerDays}-{stats.upperDays} days) to process. DOL is certifying cases submitted in{' '}
+                <strong>{stats.latestActiveMonth}</strong>, with {stats.currentBacklog.toLocaleString('en-US')} cases pending.
+              </p>
+            ) : (
+              <p className="text-xl mb-8 max-w-2xl mx-auto">
+                Track your PERM processing times and get accurate timeline predictions with our advanced case tracking system.
+              </p>
+            )}
           </section>
         )}
       </header>
@@ -211,6 +224,11 @@ export default function Container({ children, showHero = true, stats }: Containe
                 <li>
                   <Link href="/how-it-works" className="text-gray-300 hover:text-white transition-colors duration-200 text-sm">
                     Timeline Estimator
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/employer" className="text-gray-300 hover:text-white transition-colors duration-200 text-sm">
+                    PERM Sponsors by Employer
                   </Link>
                 </li>
                 <li>

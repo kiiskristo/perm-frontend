@@ -1,9 +1,11 @@
 import { MetadataRoute } from 'next';
+import { getEmployers } from '@/lib/employers';
 
 export const dynamic = 'force-static';
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = 'https://permupdate.com';
+  const employers = await getEmployers();
 
   return [
     {
@@ -24,6 +26,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'daily',
       priority: 0.9,
     },
+    {
+      url: `${baseUrl}/employer`,
+      lastModified: new Date(),
+      changeFrequency: 'daily',
+      priority: 0.9,
+    },
+    ...employers.map((e) => ({
+      url: `${baseUrl}/employer/${e.slug}`,
+      lastModified: new Date(),
+      changeFrequency: 'weekly' as const,
+      priority: 0.6,
+    })),
     {
       url: `${baseUrl}/visa-bulletin`,
       lastModified: new Date(),

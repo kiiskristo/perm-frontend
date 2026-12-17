@@ -121,6 +121,11 @@ export function MobileMenu() {
             Timeline Estimator
           </Button>
         </Link>
+        <Link href="/employer" onClick={closeMobileMenu}>
+          <Button variant="ghost" className="w-full text-left text-black dark:text-white hover:bg-gray-200 dark:hover:bg-gray-700">
+            Employers
+          </Button>
+        </Link>
         <Link href="/about-perm-process" onClick={closeMobileMenu}>
           <Button variant="ghost" className="w-full text-left text-black dark:text-white hover:bg-gray-200 dark:hover:bg-gray-700">
             About PERM

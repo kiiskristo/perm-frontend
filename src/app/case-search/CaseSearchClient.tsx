@@ -80,6 +80,15 @@ export default function CaseSearchClient() {
     setEndDate(defaultEnd);
   }, []);
 
+  // Prefill company from ?company= (linked from employer pages)
+  useEffect(() => {
+    const company = new URLSearchParams(window.location.search).get('company');
+    if (company) {
+      setCompanyQuery(company);
+      setSelectedCompany(company);
+    }
+  }, []);
+
   // Page views are automatically tracked by GA4
 
   // Debounced company search
